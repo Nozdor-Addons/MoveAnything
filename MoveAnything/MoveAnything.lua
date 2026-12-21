@@ -384,11 +384,13 @@ MovAny = {
 		{"BagFrame3", "Bag 2"},
 		{"BagFrame4", "Bag 3"},
 		{"BagFrame5", "Bag 4"},
+		{"ReagentBagFrame", "Reagent Bag"},
 		{"KeyRingFrame", "Key Ring"},
 		{"CharacterBag0Slot", "Bag Button 1"},
 		{"CharacterBag1Slot", "Bag Button 2"},
 		{"CharacterBag2Slot", "Bag Button 3"},
 		{"CharacterBag3Slot", "Bag Button 4"},
+		{"CharacterReagentBag0Slot", "Reagent Bag Button"},
 		{"KeyRingButton", "Key Ring Button"},
 
 		{"", "Bank"},

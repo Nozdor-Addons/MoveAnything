@@ -344,7 +344,37 @@
 		<Scripts>
 			<OnLoad>
 				MainMenuBarBackpackButton.MAParent = self
-				
+
+				-- сумка для реагентов (NOZDOR): кнопка левее 4-й сумки, мувер шире на кнопку
+				local reagentBag = CharacterReagentBag0Slot and IsReagentBagSupported and IsReagentBagSupported() and CharacterReagentBag0Slot
+				if reagentBag then
+					self:SetWidth(self:GetWidth() + 38)
+					reagentBag.MAParent = self
+				end
+
+				-- интерфейс NOZDOR раскладывает кнопки сумок на панели (и задаёт им свой
+				-- масштаб) при каждом входе в мир: перемещённые мувером кнопки — назад
+				if ReagentBagSlot_UpdateLayout then
+					local function reapply(mover)
+						if not (mover and mover.OnMAPosition and MovAny:IsFrameHooked(mover:GetName())) then
+							return
+						end
+						mover:OnMAPosition()
+						local opt = MovAny:GetFrameOptions(mover:GetName())
+						for _, child in pairs(mover.attachedChildren or {}) do
+							if opt and opt.scale then
+								MovAny:ApplyScale(child, opt)
+							else
+								child:SetScale(1)
+							end
+						end
+					end
+					hooksecurefunc("ReagentBagSlot_UpdateLayout", function()
+						reapply(BagButtonsMover)
+						reapply(BagButtonsVerticalMover)
+					end)
+				end
+
 				self.OnMAHook = function(self)
 					if MovAny:IsFrameHooked("BagButtonsVerticalMover") then
 						MovAny:ResetFrame("BagButtonsVerticalMover")
@@ -379,6 +409,15 @@
 						CharacterBag3Slot:SetPoint("RIGHT", "CharacterBag2Slot", "LEFT", -4, 0)
 						tinsert(self.attachedChildren, CharacterBag3Slot)
 					end
+					if reagentBag and not MovAny:IsFrameHooked("CharacterReagentBag0Slot") then
+						MovAny:UnlockPoint(reagentBag)
+						reagentBag:ClearAllPoints()
+						reagentBag:SetPoint("RIGHT", "CharacterBag3Slot", "LEFT", -4, 0)
+						tinsert(self.attachedChildren, reagentBag)
+					end
+					for _, child in pairs(self.attachedChildren) do
+						child:SetScale(1)
+					end
 					self:Show()
 				end
 				self.OnMAPosition = function(self)
@@ -408,6 +447,10 @@
 						CharacterBag3Slot:SetPoint("RIGHT", last, "LEFT", -4, 0)
 						last = CharacterBag3Slot
 					end
+					if reagentBag and not MovAny:IsFrameHooked("CharacterReagentBag0Slot") then
+						reagentBag:ClearAllPoints()
+						reagentBag:SetPoint("RIGHT", last, "LEFT", -4, 0)
+					end
 				end
 				self.OnMAPostReset = function(self)
 					MainMenuBarBackpackButton:ClearAllPoints()
@@ -420,6 +463,10 @@
 					CharacterBag2Slot:SetPoint("RIGHT", "CharacterBag1Slot", "LEFT", -4, 0)
 					CharacterBag3Slot:ClearAllPoints()
 					CharacterBag3Slot:SetPoint("RIGHT", "CharacterBag2Slot", "LEFT", -4, 0)
+					if reagentBag then
+						reagentBag:ClearAllPoints()
+						reagentBag:SetPoint("RIGHT", "CharacterBag3Slot", "LEFT", -12, 0)
+					end
 					self:Hide()
 				end
 			</OnLoad>
@@ -438,10 +485,13 @@
 		</Anchors>
 		<Scripts>
 			<OnLoad>
-				self.OnMAHook = function(self)
-					if MovAny:IsFrameHooked("BagButtonsMover") then
-						MovAny:ResetFrame("BagButtonsMover")
-					end
+				-- сумка для реагентов (NOZDOR): кнопка над 4-й сумкой, мувер выше на кнопку
+				local reagentBag = CharacterReagentBag0Slot and IsReagentBagSupported and IsReagentBagSupported() and CharacterReagentBag0Slot
+				if reagentBag then
+					self:SetHeight(self:GetHeight() + 34)
+				end
+
+				self.OnMAPosition = function(self)
 					MainMenuBarBackpackButton:ClearAllPoints()
 					MainMenuBarBackpackButton:SetPoint("BOTTOM", self, "BOTTOM", 0, 0)
 					CharacterBag0Slot:ClearAllPoints()
@@ -452,6 +502,17 @@
 					CharacterBag2Slot:SetPoint("BOTTOM", "CharacterBag1Slot", "TOP", 0, 3)
 					CharacterBag3Slot:ClearAllPoints()
 					CharacterBag3Slot:SetPoint("BOTTOM", "CharacterBag2Slot", "TOP", 0, 3)
+					if reagentBag then
+						reagentBag:ClearAllPoints()
+						reagentBag:SetPoint("BOTTOM", "CharacterBag3Slot", "TOP", 0, 3)
+					end
+				end
+
+				self.OnMAHook = function(self)
+					if MovAny:IsFrameHooked("BagButtonsMover") then
+						MovAny:ResetFrame("BagButtonsMover")
+					end
+					self:OnMAPosition()
 					MainMenuBarBackpackButton.MAParent = self
 					CharacterBag0Slot.MAParent = self
 					CharacterBag1Slot.MAParent = self
@@ -461,6 +522,13 @@
 					tinsert(self.attachedChildren, _G["MainMenuBarBackpackButton"])
 					for i = 0, 3, 1 do
 						tinsert(self.attachedChildren, _G[ "CharacterBag"..i.."Slot" ])
+					end
+					if reagentBag then
+						reagentBag.MAParent = self
+						tinsert(self.attachedChildren, reagentBag)
+					end
+					for _, child in pairs(self.attachedChildren) do
+						child:SetScale(1)
 					end
 					self:Show()
 				end
@@ -475,6 +543,11 @@
 					CharacterBag2Slot:SetPoint("RIGHT", "CharacterBag1Slot", "LEFT", -4, 0)
 					CharacterBag3Slot:ClearAllPoints()
 					CharacterBag3Slot:SetPoint("RIGHT", "CharacterBag2Slot", "LEFT", -4, 0)
+					if reagentBag then
+						reagentBag:ClearAllPoints()
+						reagentBag:SetPoint("RIGHT", "CharacterBag3Slot", "LEFT", -12, 0)
+						reagentBag.MAParent = BagButtonsMover
+					end
 					MainMenuBarBackpackButton.MAParent = self
 					CharacterBag0Slot.MAParent = BagButtonsMover
 					CharacterBag1Slot.MAParent = BagButtonsMover
@@ -603,6 +676,7 @@
 	<Frame name="BagFrame3" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="2"/>
 	<Frame name="BagFrame4" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="3"/>
 	<Frame name="BagFrame5" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="4"/>
+	<Frame name="ReagentBagFrame" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="12"/>
 	<Frame name="BankBagFrame1" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="5"/>
 	<Frame name="BankBagFrame2" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="6"/>
 	<Frame name="BankBagFrame3" inherits="MovableBagFrame" parent="UIParent" hidden="false" id="7"/>
